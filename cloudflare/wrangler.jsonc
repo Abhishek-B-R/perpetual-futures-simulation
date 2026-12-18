@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Deploys to the Social0 Cloudflare account (wrangler profile "social0" is bound to this repo).
+  "name": "perps",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "containers": [
+    {
+      "class_name": "PerpsStack",
+      "image": "./Dockerfile",
+      "image_build_context": "..",
+      "instance_type": "standard-1",
+      "max_instances": 1,
+      // Binance futures (fapi/fstream) refuses US IPs; keep the container in Asia like the droplet.
+      "constraints": { "regions": ["APAC"] }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "PERPS", "class_name": "PerpsStack" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PerpsStack"] }],
+  "observability": { "enabled": true }
+}
