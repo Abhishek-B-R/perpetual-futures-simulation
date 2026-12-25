@@ -5,7 +5,8 @@ const SECRETS = ["DATABASE_URL", "JWT_SECRET", "ADMIN_SECRET"] as const;
 export class PerpsStack extends Container<Env> {
   defaultPort = 8080;
   sleepAfter = "15m";
-  private lastRequest = Date.now();
+  // 0, not now: the DO object gets recycled while the container runs, and a reset clock never expires.
+  private lastRequest = 0;
 
   override fetch(req: Request) {
     this.lastRequest = Date.now();
